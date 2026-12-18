@@ -10,6 +10,9 @@ dialog{width:min(480px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflo
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 <script src="vendor/jspdf.umd.min.js" defer></script>
 <script src="vendor/jspdf.plugin.autotable.min.js" defer></script>
+<style>
+.pwa-install{position:fixed;left:18px;bottom:18px;z-index:20;display:flex;align-items:center;gap:9px;border:0;border-radius:999px;padding:13px 20px;background:var(--burgundy);color:#fff;font-weight:800;font-size:14px;box-shadow:0 10px 26px #4c082255,0 0 0 4px #ffffff;cursor:pointer;transition:.18s}.pwa-install:hover{filter:brightness(1.1);transform:translateY(-2px)}.pwa-install svg{width:19px;height:19px;flex-shrink:0}.pwa-ios-tip{position:fixed;left:18px;right:18px;bottom:78px;z-index:21;max-width:360px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 14px 40px #4c082233;font-size:14px}.pwa-ios-tip strong{color:var(--burgundy)}.pwa-ios-tip button{margin-top:10px;border:0;background:#fbedf1;color:var(--burgundy);font-weight:750;border-radius:10px;padding:8px 14px}@media(max-width:760px){.pwa-install{left:14px;bottom:14px;padding:12px 17px;font-size:13px}}
+</style>
 </head>
 <body>
 <header class="hero"><div class="wrap hero-inner"><div class="identity"><div class="logo"><img id="logoImg" src="logo-sekolah.png" alt="Logo SK Seri Jaya" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>LOGO<br>SEJAYA</span></div><div><p class="eyebrow">BERKAT SK SERI JAYA</p><h1>PENDAFTARAN PERTANDINGAN<br>BOWLING SEJAYA</h1><p class="sub">Pendaftaran Pertandingan Permainan Bowling • Guru, AKP dan PIBG SK Seri Jaya</p><p class="sub" style="margin-top:10px;font-weight:700">28 Oktober 2026 • Rabu • Mesra Mall, Kemaman</p></div></div><div class="header-highlight"><img class="header-bowling" src="header-bowling-person-ball.png" alt="Pemain bowling bersama bola bowling biru" width="240" height="360"><img class="header-bowling-trio" src="header-bowling-trio.png" alt="Tiga pemain bowling: Mizi di kiri, pemain berbaju ungu di tengah dan pemain asal di kanan" width="1536" height="1024"></div></div></header>
@@ -100,6 +103,17 @@ $('saveSettings').addEventListener('click',async e=>{let btn=e.currentTarget;btn
 function renderDeleteOptions(){const old=$('deleteSelect').value;$('deleteSelect').innerHTML='<option value="">— Pilih rekod —</option>'+recordArray().map(r=>`<option value="${html(r.id)}">${html(r.name)} (${html(r.category)})</option>`).join('');if(state.registrations[old])$('deleteSelect').value=old}
 $('deleteRegistration').addEventListener('click',async e=>{const id=$('deleteSelect').value,item=state.registrations[id];if(!item)return toast('Sila pilih rekod pendaftaran.','error');if(!confirm(`Padam pendaftaran ${item.name}? Tindakan ini kekal.`))return;let btn=e.currentTarget;btn.disabled=true;try{await remove(coll('registrations/'+id));toast('Rekod berjaya dipadam.')}catch(err){toast(errorText(err),'error')}finally{btn.disabled=false}});
 </script>
+<button type="button" id="pwaInstallBtn" class="pwa-install" hidden aria-label="Pasang aplikasi BowlingSejaya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>Pasang Aplikasi</button>
+<div id="pwaIosTip" class="pwa-ios-tip" role="dialog" aria-label="Cara pasang di iPhone" hidden>Untuk pasang di iPhone/iPad: tekan butang <strong>Share</strong> di Safari, kemudian pilih <strong>Add to Home Screen</strong>.<br><button type="button" id="pwaIosClose">Faham</button></div>
+<script>(function(){var btn=document.getElementById('pwaInstallBtn'),tip=document.getElementById('pwaIosTip'),deferred=null;
+function standalone(){return (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}
+var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;if(!standalone())btn.hidden=false});
+btn.addEventListener('click',function(){if(deferred){deferred.prompt();deferred.userChoice.then(function(c){if(c.outcome==='accepted')btn.hidden=true;deferred=null})}else if(ios){tip.hidden=false}});
+document.getElementById('pwaIosClose').addEventListener('click',function(){tip.hidden=true;btn.hidden=true;try{sessionStorage.setItem('pwaIosTipSeen','1')}catch(_){}});
+window.addEventListener('appinstalled',function(){btn.hidden=true;tip.hidden=true;deferred=null});
+if(ios&&!standalone()&&!sessionStorage.getItem('pwaIosTipSeen'))btn.hidden=false;
+if(window.matchMedia){var mq=window.matchMedia('(display-mode: standalone)');if(mq.addEventListener)mq.addEventListener('change',function(){if(standalone()){btn.hidden=true;tip.hidden=true}})}})();</script>
 <script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Service worker gagal didaftar:',e))})}</script>
 </body>
 </html>
