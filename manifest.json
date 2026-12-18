@@ -1,0 +1,19 @@
+{
+  "name": "Sistem Pendaftaran Bowling SEJAYA",
+  "short_name": "Bowling SEJAYA",
+  "description": "Pendaftaran Pertandingan Permainan Bowling • Guru, AKP dan PIBG SK Seri Jaya",
+  "lang": "ms",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf7f8",
+  "theme_color": "#881337",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
